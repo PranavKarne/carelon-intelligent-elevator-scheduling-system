@@ -10,4 +10,11 @@ build/
 .vscode/
 .idea/
 
+# Web simulator dependencies & build output
+web_simulator_ui/node_modules/
+web_simulator_ui/dist/
 
+
+
+
+web_simulator_ui/
