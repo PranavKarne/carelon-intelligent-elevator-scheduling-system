@@ -1,0 +1,13 @@
+# Compiled binaries & build artifacts
+elevator_sim
+*.o
+*.out
+*.exe
+build/
+
+# macOS & IDE files
+.DS_Store
+.vscode/
+.idea/
+
+
