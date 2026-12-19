@@ -10,14 +10,33 @@ A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator 
 
 <img width="1672" height="941" alt="intelligent_elevator_architecture_diagram" src="https://github.com/user-attachments/assets/87d7f3cb-8e32-4d93-955b-cf2ea806f2d7" />
 
-## Architecture & Design Patterns
+## Architecture & System Design
 
-- **5-Layer Architecture:**
-  - `main/` — 6-scenario simulation runner (`main.cpp`) and metrics reporting.
-  - `controller/` — `FloorPanelController`, `ElevatorPanelController`, `ElevatorController`.
-  - `service/` — `BuildingService`, `ElevatorService`, `RequestService` (deduplication), `DispatcherService` (`std::mutex` thread-safe), `ElevatorSchedulerService`, `MovementService` (tick loop & `SimulationMetrics`).
-  - `domain/` — `Building`, `Elevator`, `ExternalRequest`, `InternalRequest`, **Strategy Pattern** (`LookStrategy`, `NearestFloorStrategy`, `FCFSStrategy`), and **State Pattern** (`ElevatorStateHandler` with `StoppedState`, `MovingState`, `DoorsOpeningState`, `DoorsClosingState`, `MaintenanceState`, `PreMaintenanceState`).
-  - `repository/` — Thread-safe in-memory repositories (`BuildingRepositoryImpl`, `ElevatorRepositoryImpl`, `ExternalRequestRepositoryImpl`, `InternalRequestRepositoryImpl`).
+![Single-Elevator Intelligent Scheduling System Architecture](./intelligent_elevator_architecture_diagram.png)
+
+**Tech Stack:** `C++17` | `Standard Library (STL)` | `Layered OOP` | `Strategy & State Patterns` | `std::mutex Queue` | `In-Memory Repositories`
+
+### Key Components
+
+| Layer | Key Components | Responsibility |
+| :--- | :--- | :--- |
+| **1. Entry & Simulation** | `Main (6 Scenarios)`, `SimulationMetrics` | Runs all 6 assessment verification scenarios, resets state between tests, and tracks stop order, total floors traveled, waiting ticks, and wrong-way rides. |
+| **2. Controller Layer** | `FloorPanelController`, `ElevatorPanelController`, `ElevatorController` | Entry points for external hall calls (`UP`/`DOWN`), internal cab destinations, and system controls (start, stop, maintenance). Enforces floor bounds (`0–5`) and rejects invalid calls (`UP` at 5, `DOWN` at 0). |
+| **3. Service & Scheduling Layer** | `ElevatorSchedulerService`, `DispatcherService`, `MovementService`, `RequestService`, `ElevatorService`, `BuildingService` | Drives the tick-by-tick simulation loop, queues concurrent hall calls safely via `std::mutex`, deduplicates requests, advances the elevator one floor per tick, and handles boarding/alighting and capacity limits. |
+| **4. Core Domain & Patterns** | `Building`, `Elevator`, `ExternalRequest`, `InternalRequest`, `MovementStrategy`, `ElevatorStateHandler` | Models domain entities and decouples core logic via two patterns: **Strategy Pattern** (`LookStrategy` [Default], `NearestFloorStrategy`, `FCFSStrategy`) for swappable routing, and **State Pattern** (`Stopped`, `Moving`, `Doors`, `Pre-Maintenance`, `Maintenance`) for safe operational transitions. |
+| **5. In-Memory Repository Layer** | `BuildingRepo`, `ElevatorRepo`, `ExternalRequestRepo`, `InternalRequestRepo` | Abstracts in-memory persistence behind repository interfaces for clean test isolation and easy future migration to a database. |
+
+### Component Interactions (End-to-End Flow)
+
+1. **Hall & Cab Requests `(1)`:** `Main` submits simultaneous or mid-trip requests through `FloorPanelController` and `ElevatorPanelController`. After input validation, calls are recorded in `RequestService` and pushed into `DispatcherService`'s `std::mutex`-protected queue.
+2. **Tick & Dispatch `(2)`:** On each simulation tick, `ElevatorSchedulerService` triggers `DispatcherService` to drain queued external requests to the elevator and invokes `MovementService` to execute the next step.
+3. **Path & State Transitions `(3)`:** `MovementService` delegates next-floor selection to the active `MovementStrategy` (`LookStrategy` preserves `UP`/`DOWN` intent and breaks simultaneous ties by prioritizing the farthest floor in the sweep) and validates door/movement transitions through `ElevatorStateHandler`.
+4. **Storage & Metrics `(4)`:** Services read and persist updated elevator and request states bidirectionally across the Layer 5 Repositories, while `MovementService` logs per-tick telemetry into `SimulationMetrics`.
+
+### Build & Run
+
+```bash
+cd programming_code && g++ -std=c++17 -Wall -Wextra -I. main/main.cpp controller/*.cpp service/*.cpp domain/*.cpp domain/state/*.cpp -o elevator_sim && ./elevator_sim
 
 ## Build & Run
 
