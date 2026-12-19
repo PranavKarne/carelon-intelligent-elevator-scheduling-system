@@ -1,6 +1,6 @@
 # Single-Elevator Intelligent Scheduling System
 
-A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator scheduling system using a 5-layer architecture (`main`, `controller`, `service`, `domain`, `repository`) with zero external dependencies.
+A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator scheduling system using a 5-layer architecture (`main`, `controller`, `service`, `domain`, `repository`)
 
 ## Problem Statement
 
