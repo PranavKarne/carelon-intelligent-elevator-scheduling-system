@@ -8,7 +8,6 @@ A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator 
 - **5:00 PM Simultaneous Scenario:** Person A at Floor `5` presses `DOWN` (destination: `0`) and Person B at Floor `3` presses `DOWN` (destination: `0`) at the exact same timestamp (`1700`).
 - **Optimal Behaviour (`LookStrategy`):** Travel directly `0 -> 5 -> 3 -> 0` (10 floors total), serving Floor `5` first so the elevator never picks up a `DOWN` rider while traveling `UP`, and collecting all intermediate `DOWN` riders in a single downward sweep.
 
-<img width="1672" height="941" alt="intelligent_elevator_architecture_diagram" src="https://github.com/user-attachments/assets/87d7f3cb-8e32-4d93-955b-cf2ea806f2d7" />
 
 ## Architecture & System Design
 
