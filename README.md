@@ -1,6 +1,8 @@
 # Single-Elevator Intelligent Scheduling System
 
-A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator scheduling system using a 5-layer architecture (`main`, `controller`, `service`, `domain`, `repository`) with zero external dependencies.
+**Live Interactive Simulator:** https://intelligent-elevator-simulator.vercel.app
+
+A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator scheduling system using a 5-layer architecture (`main`, `controller`, `service`, `domain`, `repository`) with zero external dependencies, paired with a standalone React + TypeScript + Tailwind CSS visual simulator (`web_simulator_ui/`).
 
 ## Problem Statement
 
@@ -32,15 +34,16 @@ A C++17 Low-Level Design (LLD) implementation of an intelligent single-elevator 
 3. **Path & State Transitions `(3)`:** `MovementService` delegates next-floor selection to the active `MovementStrategy` (`LookStrategy` preserves `UP`/`DOWN` intent and breaks simultaneous ties by prioritizing the farthest floor in the sweep) and validates door/movement transitions through `ElevatorStateHandler`.
 4. **Storage & Metrics `(4)`:** Services read and persist updated elevator and request states bidirectionally across the Layer 5 Repositories, while `MovementService` logs per-tick telemetry into `SimulationMetrics`.
 
-### Build & Run
+### Build & Run (C++17 Engine)
 
 ```bash
 cd programming_code && g++ -std=c++17 -Wall -Wextra -I. main/main.cpp controller/*.cpp service/*.cpp domain/*.cpp domain/state/*.cpp -o elevator_sim && ./elevator_sim
+```
 
-## Build & Run
+### Run Web Simulator Locally (`web_simulator_ui/`)
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -I. main/main.cpp controller/*.cpp service/*.cpp domain/*.cpp domain/state/*.cpp -o elevator_sim && ./elevator_sim
+cd web_simulator_ui && npm install && npm run dev
 ```
 
 ## Scenarios Covered
